@@ -30,3 +30,31 @@ DLL-инъекция — внедрение динамической библи�
 Первый вариант из методички основан на ограничении загрузки DLL по цифровой подписи. Программа, которая запускает целевой процесс, с помощью `UpdateProcThreadAttribute` задаёт атрибут `PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY`. В этом атрибуте указывается политика `PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_ALWAYS_ON`.
 
 Затем `CreateProcess` запускает целевую программу с этой политикой. Windows применяет ограничение к новому процессу с момента его создания. При загрузке DLL система проверяет её цифровую подпись и блокирует библиотеки без подписи Microsoft. Под ограничение также попадают обычные сторонние библиотеки без такой подписи.
+
+## Сборка и запуск TargetProcess
+
+`TargetProcess` — консольное приложение, на котором проверяется политика загрузки DLL. При запуске оно каждую секунду выводит значение счётчика, начиная с `Processing - 0`.
+
+### Требования
+
+- Windows
+- Компилятор MSVC x64 и Windows SDK из комплекта Visual Studio Build Tools
+
+### Сборка
+
+Команды выполняются из корня репозитория в терминале с настроенным окружением MSVC x64.
+
+```cmd
+cd DLLInjectionLinkedIn\TargetProcess
+cl /nologo /EHsc /FeTargetProcess.exe Source.cpp
+```
+
+Исполняемый файл `TargetProcess.exe` создаётся в папке `DLLInjectionLinkedIn\TargetProcess`.
+
+### Запуск
+
+```cmd
+.\TargetProcess.exe
+```
+
+Приложение работает до остановки через `Ctrl+C`.
