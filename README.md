@@ -57,4 +57,8 @@ cl /nologo /EHsc /FeTargetProcess.exe Source.cpp
 .\TargetProcess.exe
 ```
 
-Приложение работает до остановки через `Ctrl+C`.
+Приложение работает до остановки через `Ctrl+C`. 
+
+### Запуск приложения:
+
+![TargetProcess](./assets/TargetProcess.png)
