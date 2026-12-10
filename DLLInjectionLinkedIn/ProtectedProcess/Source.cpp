@@ -11,23 +11,59 @@ int ReportWindowsError(const char* operation, DWORD error)
     return 1;
 }
 
-BOOL CreateChildProcess(LPSTR lpProcessPath, DWORD* dwProcessId,
-                        HANDLE* hProcess, HANDLE* hThread)
+BOOL CreateChildProcess(IN LPSTR lpProcessPath, OUT DWORD* dwProcessId,
+                                     OUT HANDLE* hProcess, OUT HANDLE* hThread)
 {
-    STARTUPINFOA startup{};
-    startup.cb = sizeof(startup);
-    PROCESS_INFORMATION process{};
-
-    if (!CreateProcessA(nullptr, lpProcessPath, nullptr, nullptr, FALSE, 0,
-                        nullptr, nullptr, &startup, &process))
+    STARTUPINFOEXA SiEx{};
+    PROCESS_INFORMATION Pi{};
+    SIZE_T sAttrSize = 0;
+    if (lpProcessPath == nullptr)
     {
-        ReportWindowsError("CreateProcessA", GetLastError());
         return FALSE;
     }
 
-    *dwProcessId = process.dwProcessId;
-    *hProcess = process.hProcess;
-    *hThread = process.hThread;
+    SiEx.StartupInfo.cb = sizeof(STARTUPINFOEXA);
+    InitializeProcThreadAttributeList(nullptr, 1, 0, &sAttrSize);
+    if (sAttrSize == 0)
+    {
+        ReportWindowsError("Attribute list size query", GetLastError());
+        return FALSE;
+    }
+
+    const HANDLE heap = GetProcessHeap();
+    const auto pAttrBuf = static_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(
+        HeapAlloc(heap, HEAP_ZERO_MEMORY, sAttrSize));
+    if (pAttrBuf == nullptr)
+    {
+        ReportWindowsError("HeapAlloc", ERROR_NOT_ENOUGH_MEMORY);
+        return FALSE;
+    }
+    if (!InitializeProcThreadAttributeList(pAttrBuf, 1, 0, &sAttrSize))
+    {
+        const DWORD error = GetLastError();
+        HeapFree(heap, 0, pAttrBuf);
+        ReportWindowsError("InitializeProcThreadAttributeList", error);
+        return FALSE;
+    }
+
+    SiEx.lpAttributeList = pAttrBuf;
+    if (!CreateProcessA(nullptr, lpProcessPath, nullptr, nullptr, FALSE,
+                        EXTENDED_STARTUPINFO_PRESENT, nullptr, nullptr,
+                        &SiEx.StartupInfo, &Pi))
+    {
+        const DWORD error = GetLastError();
+        DeleteProcThreadAttributeList(pAttrBuf);
+        HeapFree(heap, 0, pAttrBuf);
+        ReportWindowsError("CreateProcessA", error);
+        return FALSE;
+    }
+
+    *dwProcessId = Pi.dwProcessId;
+    *hProcess = Pi.hProcess;
+    *hThread = Pi.hThread;
+
+    DeleteProcThreadAttributeList(pAttrBuf);
+    HeapFree(heap, 0, pAttrBuf);
     return TRUE;
 }
 
