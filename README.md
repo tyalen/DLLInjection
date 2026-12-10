@@ -103,3 +103,14 @@ cl /nologo /EHsc /MT /FeProtectedProcess.exe Source.cpp
 Дочерний процесс читает параметры политики через `GetProcessMitigationPolicy`. Значение `MicrosoftSignedOnly = 1` подтверждает, что ограничение на загрузку DLL по подписи Microsoft включено.
 
 Затем дочерний процесс пытается напрямую загрузить тот же файл `DLLLoader\VirusDLL.dll`, который использовался при запуске без защиты.
+
+В выводе видны PID дочернего процесса, состояние политики и результат загрузки DLL.
+
+```text
+[i] Process Created With Pid <PID>
+[+] Process Is Now Protected With The Block Dll Policy
+MicrosoftSignedOnly = 1
+VirusDLL.dll blocked. GetLastError = 577 (ERROR_INVALID_IMAGE_HASH)
+```
+
+Тестовая DLL не имеет цифровой подписи. Без политики она загрузилась и показала окно `BOOM!`. С включённой политикой Windows отклонила загрузку той же DLL с кодом `577` (`ERROR_INVALID_IMAGE_HASH`).

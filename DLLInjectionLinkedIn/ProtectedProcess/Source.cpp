@@ -39,13 +39,19 @@ int CheckDll(const char* lpProcessPath)
     const DWORD loadError = module ? ERROR_SUCCESS : GetLastError();
     SetErrorMode(previousErrorMode);
 
-    if (!module)
+    if (module)
+    {
+        FreeLibrary(module);
+        std::fprintf(stderr, "VirusDLL.dll loaded unexpectedly.\n");
+        return 1;
+    }
+    if (loadError != ERROR_INVALID_IMAGE_HASH)
     {
         return ReportWindowsError("LoadLibraryA", loadError);
     }
 
-    std::printf("VirusDLL.dll loaded successfully\n");
-    FreeLibrary(module);
+    std::printf("VirusDLL.dll blocked. GetLastError = %lu (ERROR_INVALID_IMAGE_HASH)\n",
+                loadError);
     return 0;
 }
 
