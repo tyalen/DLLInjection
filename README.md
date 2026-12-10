@@ -40,11 +40,11 @@ DLL-инъекция — внедрение динамической библи�
 | `VirusDLL` | Демонстрационная библиотека, которая показывает окно `BOOM!` при загрузке. |
 | `DLLInjectorAsProcess` и `DllInjectorAsDll` | Компоненты исходного проекта для демонстрации внешнего внедрения DLL. |
 
-| `ProtectedProcess` | Запускает дочернюю копию программы. |
+| `ProtectedProcess` | Запускает свою копию с ограничением на загрузку DLL и проверяет результат прямой загрузки. |
 
 ## Сборка и запуск TargetProcess
 
-При запуске `TargetProcess` каждую секунду выводит значение счётчика, начиная с `Processing - 0`.
+При запуске `TargetProcess` каждую секунду выводит значение счётчика, начиная с `Processing - 0`. Политика загрузки DLL проверяется в `ProtectedProcess`.
 
 ### Требования
 
@@ -97,3 +97,7 @@ cd DLLInjectionLinkedIn\ProtectedProcess
 cl /nologo /EHsc /MT /FeProtectedProcess.exe Source.cpp
 .\ProtectedProcess.exe
 ```
+
+### Проверка
+
+Дочерний процесс читает параметры политики через `GetProcessMitigationPolicy`. Значение `MicrosoftSignedOnly = 1` подтверждает, что ограничение на загрузку DLL по подписи Microsoft включено.

@@ -11,6 +11,28 @@ int ReportWindowsError(const char* operation, DWORD error)
     return 1;
 }
 
+int CheckPolicy()
+{
+    PROCESS_MITIGATION_BINARY_SIGNATURE_POLICY policy{};
+    if (!GetProcessMitigationPolicy(GetCurrentProcess(), ProcessSignaturePolicy,
+                                    &policy, sizeof(policy)))
+    {
+        return ReportWindowsError("GetProcessMitigationPolicy", GetLastError());
+    }
+
+    if (!policy.MicrosoftSignedOnly)
+    {
+        std::fprintf(stderr, "The child process started without the required policy.\n");
+        return 1;
+    }
+
+    std::printf("[+] Process Is Now Protected With The Block Dll Policy\n");
+    std::printf("MicrosoftSignedOnly = %u\n",
+                static_cast<unsigned int>(policy.MicrosoftSignedOnly));
+
+    return 0;
+}
+
 BOOL CreateProcessWithBlockDllPolicy(IN LPSTR lpProcessPath, OUT DWORD* dwProcessId,
                                      OUT HANDLE* hProcess, OUT HANDLE* hThread)
 {
@@ -89,8 +111,7 @@ int main(int argc, char* argv[])
 
     if (argc >= 2 && std::strcmp(argv[1], STOP_ARG) == 0)
     {
-        std::printf("Child process started.\n");
-        return 0;
+        return CheckPolicy();
     }
 
     DWORD dwProcessId = 0;
