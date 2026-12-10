@@ -11,7 +11,7 @@ int ReportWindowsError(const char* operation, DWORD error)
     return 1;
 }
 
-BOOL CreateChildProcess(IN LPSTR lpProcessPath, OUT DWORD* dwProcessId,
+BOOL CreateProcessWithBlockDllPolicy(IN LPSTR lpProcessPath, OUT DWORD* dwProcessId,
                                      OUT HANDLE* hProcess, OUT HANDLE* hThread)
 {
     STARTUPINFOEXA SiEx{};
@@ -43,6 +43,17 @@ BOOL CreateChildProcess(IN LPSTR lpProcessPath, OUT DWORD* dwProcessId,
         const DWORD error = GetLastError();
         HeapFree(heap, 0, pAttrBuf);
         ReportWindowsError("InitializeProcThreadAttributeList", error);
+        return FALSE;
+    }
+
+    DWORD64 dwPolicy = PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_ALWAYS_ON;
+    if (!UpdateProcThreadAttribute(pAttrBuf, 0, PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY,
+                                  &dwPolicy, sizeof(dwPolicy), nullptr, nullptr))
+    {
+        const DWORD error = GetLastError();
+        DeleteProcThreadAttributeList(pAttrBuf);
+        HeapFree(heap, 0, pAttrBuf);
+        ReportWindowsError("UpdateProcThreadAttribute", error);
         return FALSE;
     }
 
@@ -86,7 +97,7 @@ int main(int argc, char* argv[])
     HANDLE hProcess = nullptr;
     HANDLE hThread = nullptr;
     std::string commandLine = "\"" + std::string(pcFilename) + "\" " STOP_ARG;
-    if (!CreateChildProcess(&commandLine[0], &dwProcessId, &hProcess, &hThread))
+    if (!CreateProcessWithBlockDllPolicy(&commandLine[0], &dwProcessId, &hProcess, &hThread))
     {
         return 1;
     }

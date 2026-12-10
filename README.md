@@ -86,6 +86,8 @@ cl /nologo /EHsc /FeTargetProcess.exe Source.cpp
 
 Первый вызов `InitializeProcThreadAttributeList` определяет размер списка атрибутов. После выделения памяти второй вызов инициализирует список. Когда `CreateProcessA` завершает работу, память освобождается.
 
+Функция `CreateProcessWithBlockDllPolicy` добавляет в список атрибут `PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY` через `UpdateProcThreadAttribute`. Атрибут задаёт политику `PROCESS_CREATION_MITIGATION_POLICY_BLOCK_NON_MICROSOFT_BINARIES_ALWAYS_ON`. Список передаётся в `CreateProcessA` через `STARTUPINFOEXA`.
+
 ### Сборка и запуск ProtectedProcess
 
 Сборка и запуск выполняются из корня репозитория в терминале с окружением MSVC x64.
