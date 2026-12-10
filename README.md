@@ -62,3 +62,9 @@ cl /nologo /EHsc /FeTargetProcess.exe Source.cpp
 ### Запуск приложения:
 
 ![TargetProcess](./assets/TargetProcess.png)
+
+## Прямая загрузка DLL без защиты
+
+`DLLLoader.exe` загружает `VirusDLL.dll` в собственный процесс. При загрузке DLL показывает окно `BOOM!` с заголовком `DLLLoader.exe`. Окно подтверждает, что код библиотеки выполнился внутри загрузчика.
+
+![TargetProcess](./assets/DLLLoader.png)
