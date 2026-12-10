@@ -101,3 +101,5 @@ cl /nologo /EHsc /MT /FeProtectedProcess.exe Source.cpp
 ### Проверка
 
 Дочерний процесс читает параметры политики через `GetProcessMitigationPolicy`. Значение `MicrosoftSignedOnly = 1` подтверждает, что ограничение на загрузку DLL по подписи Microsoft включено.
+
+Затем дочерний процесс пытается напрямую загрузить тот же файл `DLLLoader\VirusDLL.dll`, который использовался при запуске без защиты.

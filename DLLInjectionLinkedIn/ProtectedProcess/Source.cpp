@@ -11,7 +11,7 @@ int ReportWindowsError(const char* operation, DWORD error)
     return 1;
 }
 
-int CheckPolicy()
+int CheckDll(const char* lpProcessPath)
 {
     PROCESS_MITIGATION_BINARY_SIGNATURE_POLICY policy{};
     if (!GetProcessMitigationPolicy(GetCurrentProcess(), ProcessSignaturePolicy,
@@ -30,6 +30,22 @@ int CheckPolicy()
     std::printf("MicrosoftSignedOnly = %u\n",
                 static_cast<unsigned int>(policy.MicrosoftSignedOnly));
 
+    std::string dllPath = lpProcessPath;
+    dllPath.resize(dllPath.find_last_of('\\') + 1);
+    dllPath += "..\\DLLLoader\\VirusDLL.dll";
+
+    const UINT previousErrorMode = SetErrorMode(GetErrorMode() | SEM_FAILCRITICALERRORS);
+    const HMODULE module = LoadLibraryA(dllPath.c_str());
+    const DWORD loadError = module ? ERROR_SUCCESS : GetLastError();
+    SetErrorMode(previousErrorMode);
+
+    if (!module)
+    {
+        return ReportWindowsError("LoadLibraryA", loadError);
+    }
+
+    std::printf("VirusDLL.dll loaded successfully\n");
+    FreeLibrary(module);
     return 0;
 }
 
@@ -111,7 +127,7 @@ int main(int argc, char* argv[])
 
     if (argc >= 2 && std::strcmp(argv[1], STOP_ARG) == 0)
     {
-        return CheckPolicy();
+        return CheckDll(pcFilename);
     }
 
     DWORD dwProcessId = 0;
