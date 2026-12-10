@@ -130,3 +130,18 @@ VirusDLL.dll blocked. GetLastError = 577 (ERROR_INVALID_IMAGE_HASH)
 ```cmd
 .\ProtectedProcess.exe --inspect
 ```
+
+Список модулей проверяется во втором терминале PowerShell. Вместо `1234` указывается PID, выведенный защищённым процессом.
+
+```powershell
+Get-Process -Name DLLLoader -Module |
+    Where-Object ModuleName -eq 'VirusDLL.dll' |
+    Select-Object ModuleName, FileName
+
+Get-Process -Id 1234 | Select-Object ProcessName, Id
+(Get-Process -Id 1234).Modules.ModuleName -contains 'VirusDLL.dll'
+```
+
+На скриншоте PID в выводе программы совпадает с PID в проверке PowerShell. Значение `False` показывает, что `VirusDLL.dll` отсутствует в списке модулей этого процесса.
+
+![Код 577 и проверка списка модулей по PID](./assets/ProtectedProcessModules.png)
