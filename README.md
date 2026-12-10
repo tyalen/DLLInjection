@@ -145,3 +145,7 @@ Get-Process -Id 1234 | Select-Object ProcessName, Id
 На скриншоте PID в выводе программы совпадает с PID в проверке PowerShell. Значение `False` показывает, что `VirusDLL.dll` отсутствует в списке модулей этого процесса.
 
 ![Код 577 и проверка списка модулей по PID](./assets/ProtectedProcessModules.png)
+
+## Вывод
+
+При прямой загрузке без защиты код `VirusDLL.dll` выполнился внутри `DLLLoader.exe`, а библиотека появилась в списке модулей. Политика, заданная при запуске `ProtectedProcess.exe` через `UpdateProcThreadAttribute`, заблокировала загрузку той же DLL. Результат подтверждён флагом `MicrosoftSignedOnly = 1`, кодом ошибки Windows и отсутствием библиотеки в списке модулей защищённого процесса.
