@@ -11,7 +11,7 @@ int ReportWindowsError(const char* operation, DWORD error)
     return 1;
 }
 
-int CheckDll(const char* lpProcessPath)
+int CheckDll(const char* lpProcessPath, bool inspect)
 {
     PROCESS_MITIGATION_BINARY_SIGNATURE_POLICY policy{};
     if (!GetProcessMitigationPolicy(GetCurrentProcess(), ProcessSignaturePolicy,
@@ -34,7 +34,10 @@ int CheckDll(const char* lpProcessPath)
     dllPath.resize(dllPath.find_last_of('\\') + 1);
     dllPath += "..\\DLLLoader\\VirusDLL.dll";
 
-    const UINT previousErrorMode = SetErrorMode(GetErrorMode() | SEM_FAILCRITICALERRORS);
+    const UINT previousErrorMode = GetErrorMode();
+    const UINT loadErrorMode = inspect ? (previousErrorMode & ~SEM_FAILCRITICALERRORS)
+                                       : (previousErrorMode | SEM_FAILCRITICALERRORS);
+    SetErrorMode(loadErrorMode);
     const HMODULE module = LoadLibraryA(dllPath.c_str());
     const DWORD loadError = module ? ERROR_SUCCESS : GetLastError();
     SetErrorMode(previousErrorMode);
@@ -52,6 +55,13 @@ int CheckDll(const char* lpProcessPath)
 
     std::printf("VirusDLL.dll blocked. GetLastError = %lu (ERROR_INVALID_IMAGE_HASH)\n",
                 loadError);
+    if (inspect)
+    {
+        std::printf("ProtectedProcess.exe PID = %lu. Press Enter to exit.\n",
+                    GetCurrentProcessId());
+        std::fflush(stdout);
+        std::getchar();
+    }
     return 0;
 }
 
@@ -133,13 +143,18 @@ int main(int argc, char* argv[])
 
     if (argc >= 2 && std::strcmp(argv[1], STOP_ARG) == 0)
     {
-        return CheckDll(pcFilename);
+        const bool inspect = argc == 3 && std::strcmp(argv[2], "--inspect") == 0;
+        return CheckDll(pcFilename, inspect);
     }
 
     DWORD dwProcessId = 0;
     HANDLE hProcess = nullptr;
     HANDLE hThread = nullptr;
     std::string commandLine = "\"" + std::string(pcFilename) + "\" " STOP_ARG;
+    if (argc == 2 && std::strcmp(argv[1], "--inspect") == 0)
+    {
+        commandLine += " --inspect";
+    }
     if (!CreateProcessWithBlockDllPolicy(&commandLine[0], &dwProcessId, &hProcess, &hThread))
     {
         return 1;
