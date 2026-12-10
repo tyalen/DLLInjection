@@ -80,6 +80,10 @@ cl /nologo /EHsc /FeTargetProcess.exe Source.cpp
 
 ![Запуск DLLLoader.exe без защиты](./assets/DLLLoader.png)
 
+Пока окно `BOOM!` открыто, загруженную DLL можно найти в списке модулей `DLLLoader.exe`. На скриншоте PowerShell показывает имя и путь к `VirusDLL.dll`.
+
+![DLL в списке модулей DLLLoader.exe](./assets/DLLLoaderModules.png)
+
 ## UpdateProcThreadAttribute
 
 Для настройки защиты при запуске процесса программа получает путь к собственному исполняемому файлу и создаёт его дочернюю копию. Аргумент `STOP_ARG` помечает второй запуск.
