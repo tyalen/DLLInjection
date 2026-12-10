@@ -119,6 +119,10 @@ VirusDLL.dll blocked. GetLastError = 577 (ERROR_INVALID_IMAGE_HASH)
 
 Тестовая DLL не имеет цифровой подписи. Без политики она загрузилась и показала окно `BOOM!`. С включённой политикой Windows отклонила загрузку той же DLL с кодом `577` (`ERROR_INVALID_IMAGE_HASH`).
 
+**Окно Windows при блокировке загрузки.** В режиме `--inspect` Windows показала окно `ProtectedProcess.exe - Bad Image` с кодом `0xC0000428` (`STATUS_INVALID_IMAGE_HASH`). После нажатия **OK** загрузчик вывел код Win32 `577`.
+
+![Отказ Windows при загрузке неподписанной DLL](./assets/ProtectedProcessBadImageSecondRun.png)
+
 ### Проверка списка модулей
 
 Запуск с ключом `--inspect` оставляет защищённый процесс открытым после попытки загрузки DLL. PID для проверки выводится в консоли. Процесс завершится после нажатия Enter.
